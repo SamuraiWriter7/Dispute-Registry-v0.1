@@ -1,0 +1,75 @@
+{
+  "version": "dispute-registry-v0.1",
+  "registry_entry_id": "dre_01JTK1VJ46F8QJ2QH3S7W9M1NZ",
+  "registry_id": "drg_impact_mainnet_01",
+  "recorded_at": "2026-05-03T02:15:00Z",
+  "ctr_id": "ctr_01JTH7R8X3ZC5D1V0Q9P4N2M7K",
+  "previous_entry_id": "dre_01JTK1Q6QJ5M8G2N7C4T1R9KAY",
+  "related_entry_ids": [
+    "dre_01JTK1Q6QJ5M8G2N7C4T1R9KAY",
+    "sia_01JTH7V9S6FQK7Z6K9X4R2M8AB"
+  ],
+  "target": {
+    "target_type": "signed-impact-attestation",
+    "target_id": "sia_01JTH7V9S6FQK7Z6K9X4R2M8AB",
+    "target_uri": "ipfs://example/signed-impact-attestation.json",
+    "target_hash": "sha256:8dbcc7ebfcb6f8fcf37c9b2b7d8d6f91b3e6a4ad6d76753042ff2c37795d4cd1",
+    "target_version": "0.2",
+    "target_effective_status": "actionable"
+  },
+  "actor": {
+    "actor_id": "did:kazene:org.example.appeals-panel",
+    "actor_type": "organization",
+    "actor_name": "Example Appeals Panel",
+    "actor_role": "appeals-panel",
+    "authority_basis": "governance_authority",
+    "existence_proof_id": "ep_01JTK20P5M7D4N9R2V6X1Z8QAA"
+  },
+  "action": {
+    "action_type": "dispute",
+    "justification": "The attestation is challenged on the basis of insufficient evidence linkage and possible authority-scope mismatch in the issuer review process.",
+    "severity": "high",
+    "policy_ref": "https://example.org/policies/dispute-policy-v1.0",
+    "asserted_effect": "Downstream systems should treat the target attestation as contested until review is complete."
+  },
+  "status": {
+    "entry_status": "under_review",
+    "status_reason": "Formal dispute accepted for panel review."
+  },
+  "evidence": {
+    "evidence_refs": [
+      "ipfs://example/verification-summary.json",
+      "ipfs://example/review-minutes.pdf"
+    ],
+    "evidence_hashes": [
+      "sha256:7c4d9b1f2a1e6c0fd8104d91f5db3ccf0dfcaa81b4f36bd8c6f6e75f8f52d102",
+      "sha256:4e1b6a8dd8f4698f4ea4e34a7bf1e4882b8ec8ea8a5b6d3d7652d36f94e20f10"
+    ],
+    "summary": "Evidence suggests the original approval relied on incomplete trace linkage.",
+    "confidential": false
+  },
+  "review": {
+    "reviewed_by": [
+      "did:kazene:org.example.appeals-panel#member-1",
+      "did:kazene:org.example.appeals-panel#member-2"
+    ],
+    "reviewed_at": "2026-05-03T02:10:00Z",
+    "review_notes": [
+      "Initial threshold for formal review satisfied.",
+      "Awaiting issuer response."
+    ],
+    "decision_ref": "ipfs://example/dispute-opening-decision.json"
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "key_id": "did:kazene:org.example.appeals-panel#key-1",
+    "signed_at": "2026-05-03T02:15:00Z",
+    "signature_value": "base64:MEQCIFexampleDisputeRegistrySignature"
+  },
+  "integrity": {
+    "canonicalization": "JCS",
+    "entry_hash": "sha256:6b2fa4af1ed9ed895f7842c3a0c4e935d4c2cfbc5b0ed4e9d7c58f00c3db8f77",
+    "payload_hash": "sha256:6b2fa4af1ed9ed895f7842c3a0c4e935d4c2cfbc5b0ed4e9d7c58f00c3db8f77",
+    "transparency_log_entry": "tlog:example:entry:0293847566"
+  }
+}
