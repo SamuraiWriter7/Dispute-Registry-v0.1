@@ -1,0 +1,841 @@
+spec_id: "dispute-registry-v0.1"
+title: "Dispute Registry v0.1"
+version: "0.1"
+status: "draft"
+type: "normative-specification"
+license: "CC-BY-4.0"
+language: "en"
+summary: >
+  A minimal, append-only, portable, and auditable registry format for recording
+  disputes, supersessions, revocations, reaffirmations, and related lifecycle
+  actions against signed accountability artifacts.
+
+abstract: >
+  Dispute Registry v0.1 defines a portable registry entry format for recording
+  lifecycle events applied to accountability artifacts such as Signed Impact
+  Attestations, Impact Score Profiles, Existence Proofs, and verification
+  outputs. The registry is not a truth engine. It is an auditable institutional
+  memory for responsible disagreement, withdrawal, replacement, reaffirmation,
+  and resolution. Its purpose is to make accountability artifacts socially and
+  operationally governable over time.
+
+design_goals:
+  - "Keep the registry entry minimal, append-only, and auditable."
+  - "Treat accountability artifacts as lifecycle-managed institutional objects."
+  - "Support dispute, supersede, revoke, reaffirm, dismiss, resolve, and escalate actions."
+  - "Separate dispute recording from the target artifact itself."
+  - "Support human, organization, AI agent, hybrid, and automated actors."
+  - "Enable downstream governance for Trust OS, Royalty OS, Gratitude OS, and related systems."
+
+normative_keywords:
+  interpretation: >
+    The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD,
+    SHOULD NOT, RECOMMENDED, MAY, and OPTIONAL in this specification are
+    to be interpreted as normative requirement levels.
+
+principles:
+  - id: "P1"
+    name: "Accountability Is Governed, Not Frozen"
+    statement: >
+      Accountability artifacts are not static truths. They are governed objects
+      whose meaning MAY change through dispute, review, replacement, or withdrawal.
+  - id: "P2"
+    name: "Append-Only Institutional Memory"
+    statement: >
+      Registry entries SHOULD be append-only so that the dispute history remains auditable.
+  - id: "P3"
+    name: "Responsible Disagreement"
+    statement: >
+      A dispute entry records a responsibility-bearing challenge, not a proof of final invalidity.
+  - id: "P4"
+    name: "Separation of Layers"
+    statement: >
+      The dispute registry MUST remain distinct from the target artifact so that
+      signing, scoring, existence proof, and governance can evolve independently.
+  - id: "P5"
+    name: "Action Requires Actor"
+    statement: >
+      Every lifecycle action MUST identify the actor responsible for asserting it.
+  - id: "P6"
+    name: "Governance Requires Traceability"
+    statement: >
+      Every entry SHOULD preserve links to evidence, policy basis, and prior entries when applicable.
+
+document_kind: "dispute-registry-entry"
+
+related_specs:
+  - name: "signed-impact-attestation"
+    role: "primary-target-artifact"
+    required: false
+  - name: "impact-score-profile"
+    role: "secondary-target-artifact"
+    required: false
+  - name: "existence-proof"
+    role: "actor-identity-and-authority"
+    required: false
+  - name: "ctr-id"
+    role: "trace-linkage"
+    required: false
+  - name: "verification-summary"
+    role: "validation-context"
+    required: false
+
+compatibility:
+  note: >
+    This specification is designed to operate alongside Signed Impact Attestation
+    v0.2 and related accountability artifacts. It does not modify those document
+    formats directly. Instead, it records lifecycle actions against them.
+
+enums:
+  target_type:
+    - "signed-impact-attestation"
+    - "impact-score-profile"
+    - "existence-proof"
+    - "verification-summary"
+    - "dispute-registry-entry"
+    - "other"
+
+  actor_type:
+    - "human"
+    - "organization"
+    - "ai_agent"
+    - "hybrid_agent"
+    - "automated_system"
+
+  action:
+    - "dispute"
+    - "supersede"
+    - "revoke"
+    - "reaffirm"
+    - "dismiss"
+    - "resolve"
+    - "escalate"
+
+  entry_status:
+    - "open"
+    - "under_review"
+    - "resolved"
+    - "dismissed"
+    - "withdrawn"
+    - "superseded"
+
+  severity:
+    - "low"
+    - "medium"
+    - "high"
+    - "critical"
+
+  resolution_outcome:
+    - "target_upheld"
+    - "target_modified"
+    - "target_revoked"
+    - "target_superseded"
+    - "dispute_dismissed"
+    - "mixed"
+    - "other"
+
+  authority_basis:
+    - "self_asserted"
+    - "issuer_authority"
+    - "governance_authority"
+    - "review_authority"
+    - "stakeholder_authority"
+    - "delegated_authority"
+
+  hash_algorithm:
+    - "sha256"
+    - "sha384"
+    - "sha512"
+
+  signature_algorithm:
+    - "Ed25519"
+    - "ECDSA_P256_SHA256"
+    - "RSA_PSS_SHA256"
+
+  canonicalization:
+    - "JCS"
+    - "RFC8785"
+    - "none"
+
+entry_model:
+  description: >
+    A single append-only registry entry that records a lifecycle action against
+    a target artifact.
+
+  required_fields:
+    - "version"
+    - "registry_entry_id"
+    - "recorded_at"
+    - "target"
+    - "actor"
+    - "action"
+    - "status"
+    - "signature"
+    - "integrity"
+
+  fields:
+    version:
+      type: "string"
+      const: "dispute-registry-v0.1"
+      description: "Specification identifier for this document format."
+
+    registry_entry_id:
+      type: "string"
+      description: "Globally unique identifier for this registry entry."
+
+    registry_id:
+      type: "string"
+      required: false
+      description: >
+        Optional identifier for the registry or registry namespace to which this
+        entry belongs.
+
+    recorded_at:
+      type: "datetime"
+      description: "Timestamp at which this registry entry was recorded."
+
+    ctr_id:
+      type: "string"
+      required: false
+      description: >
+        Optional trace identifier linking this registry entry to a CTR-ID or equivalent trace record.
+
+    previous_entry_id:
+      type: "string"
+      required: false
+      description: >
+        Optional pointer to the immediately previous registry entry in a local
+        dispute chain.
+
+    related_entry_ids:
+      type: "array"
+      required: false
+      items:
+        type: "string"
+      description: >
+        Optional list of related registry entries, such as prior disputes,
+        resolutions, or escalations.
+
+    target:
+      type: "object"
+      description: "The accountability artifact being acted upon."
+      required_fields:
+        - "target_type"
+        - "target_id"
+      fields:
+        target_type:
+          type: "enum"
+          values_ref: "enums.target_type"
+          description: "Type of artifact being acted upon."
+        target_id:
+          type: "string"
+          description: "Stable identifier of the target artifact."
+        target_uri:
+          type: "string"
+          required: false
+          description: "Optional URI to the target artifact."
+        target_hash:
+          type: "string"
+          required: false
+          description: >
+            Optional hash of the target artifact, formatted as '<algorithm>:<digest>'.
+        target_version:
+          type: "string"
+          required: false
+          description: "Optional target artifact version."
+        target_effective_status:
+          type: "string"
+          required: false
+          description: >
+            Optional observed status of the target at the time of recording, such
+            as 'actionable', 'non_actionable', or similar verifier-derived state.
+
+    actor:
+      type: "object"
+      description: "The party asserting the lifecycle action."
+      required_fields:
+        - "actor_id"
+        - "actor_type"
+      fields:
+        actor_id:
+          type: "string"
+          description: >
+            Stable actor identifier, such as a DID, URI, organizational ID, or
+            Existence Proof subject identifier.
+        actor_type:
+          type: "enum"
+          values_ref: "enums.actor_type"
+          description: "Category of the actor."
+        actor_name:
+          type: "string"
+          required: false
+          description: "Human-readable actor display name."
+        actor_role:
+          type: "string"
+          required: false
+          description: >
+            Optional role such as 'issuer', 'reviewer', 'governance-authority',
+            'stakeholder', or 'appeals-panel'.
+        authority_basis:
+          type: "enum"
+          required: false
+          values_ref: "enums.authority_basis"
+          description: "Declared basis on which the actor asserts the action."
+        existence_proof_id:
+          type: "string"
+          required: false
+          description: >
+            Optional reference to an Existence Proof or equivalent credential
+            for the actor.
+        delegated_from:
+          type: "string"
+          required: false
+          description: >
+            Optional identifier of the delegating authority when authority_basis
+            is delegated_authority.
+
+    action:
+      type: "object"
+      description: "The lifecycle action being asserted."
+      required_fields:
+        - "action_type"
+        - "justification"
+      fields:
+        action_type:
+          type: "enum"
+          values_ref: "enums.action"
+          description: "Lifecycle action asserted by the actor."
+        justification:
+          type: "string"
+          description: "Human-readable explanation for the action."
+        severity:
+          type: "enum"
+          required: false
+          values_ref: "enums.severity"
+          description: "Optional severity level of the issue or action."
+        policy_ref:
+          type: "string"
+          required: false
+          description: >
+            Optional reference to the governing policy, procedure, or rule basis.
+        asserted_effect:
+          type: "string"
+          required: false
+          description: >
+            Optional plain-language statement of the action's intended effect on
+            downstream consumption.
+        supersedes_target_id:
+          type: "string"
+          required: false
+          description: >
+            Required when action_type is supersede. Identifies the replacement artifact.
+        resolution_outcome:
+          type: "enum"
+          required: false
+          values_ref: "enums.resolution_outcome"
+          description: >
+            Required for resolve entries when a structured outcome is provided.
+        withdrawn_by_actor:
+          type: "boolean"
+          required: false
+          description: >
+            Optional flag indicating that the actor is voluntarily withdrawing a
+            previously asserted dispute or related action.
+
+    status:
+      type: "object"
+      description: "Registry status metadata for this entry."
+      required_fields:
+        - "entry_status"
+      fields:
+        entry_status:
+          type: "enum"
+          values_ref: "enums.entry_status"
+          description: "Lifecycle status of this registry entry itself."
+        status_reason:
+          type: "string"
+          required: false
+          description: "Optional explanation for the current entry status."
+        superseded_by_entry_id:
+          type: "string"
+          required: false
+          description: >
+            Optional pointer to a later registry entry that supersedes this one.
+        closed_at:
+          type: "datetime"
+          required: false
+          description: >
+            Optional timestamp at which this entry was closed, resolved, dismissed, or withdrawn.
+
+    evidence:
+      type: "object"
+      required: false
+      description: "Optional evidence supporting the asserted action."
+      fields:
+        evidence_refs:
+          type: "array"
+          required: false
+          items:
+            type: "string"
+          description: >
+            References to evidence materials, such as verification logs, documents,
+            traces, or external review artifacts.
+        evidence_hashes:
+          type: "array"
+          required: false
+          items:
+            type: "string"
+          description: >
+            Hashes of supporting evidence materials, formatted as '<algorithm>:<digest>'.
+        summary:
+          type: "string"
+          required: false
+          description: "Optional summary of the evidence basis."
+        confidential:
+          type: "boolean"
+          required: false
+          description: >
+            Optional flag indicating that some supporting evidence is not publicly disclosed.
+
+    review:
+      type: "object"
+      required: false
+      description: "Optional review metadata about how this entry was examined."
+      fields:
+        reviewed_by:
+          type: "array"
+          required: false
+          items:
+            type: "string"
+          description: "Optional list of reviewer or panel identifiers."
+        reviewed_at:
+          type: "datetime"
+          required: false
+          description: "Optional review timestamp."
+        review_notes:
+          type: "array"
+          required: false
+          items:
+            type: "string"
+          description: "Optional review notes."
+        decision_ref:
+          type: "string"
+          required: false
+          description: >
+            Optional reference to a formal decision document, minutes, or resolution artifact.
+
+    signature:
+      type: "object"
+      description: "Cryptographic signature over the canonical registry entry payload."
+      required_fields:
+        - "algorithm"
+        - "signature_value"
+      fields:
+        algorithm:
+          type: "enum"
+          values_ref: "enums.signature_algorithm"
+          description: "Signature algorithm used."
+        signature_value:
+          type: "string"
+          description: "Encoded signature value."
+        key_id:
+          type: "string"
+          required: false
+          description: "Identifier of the signing key."
+        signed_at:
+          type: "datetime"
+          required: false
+          description: "Optional explicit signing timestamp."
+
+    integrity:
+      type: "object"
+      description: "Document integrity and canonicalization metadata."
+      required_fields:
+        - "canonicalization"
+      fields:
+        canonicalization:
+          type: "enum"
+          values_ref: "enums.canonicalization"
+          description: "Canonicalization method used before hashing/signing."
+        entry_hash:
+          type: "string"
+          required: false
+          description: >
+            Hash of the canonical registry entry payload, formatted as
+            '<algorithm>:<digest>'.
+        payload_hash:
+          type: "string"
+          required: false
+          description: >
+            Hash of the payload that was actually signed, if distinct from the
+            whole entry.
+        transparency_log_entry:
+          type: "string"
+          required: false
+          description: >
+            Optional transparency log reference or inclusion proof identifier.
+
+action_semantics:
+  description: >
+    Normative meaning of supported registry actions.
+
+  actions:
+    dispute:
+      meaning: >
+        Records a challenge to the validity, sufficiency, legitimacy, authority,
+        or downstream use of the target artifact.
+      intent: "Open or formalize a contested state."
+      expected_downstream_effect: >
+        Downstream systems SHOULD treat the target as contested or under review
+        according to local policy.
+
+    supersede:
+      meaning: >
+        Records that the target artifact is replaced by a newer or more authoritative artifact.
+      intent: "Redirect downstream reliance from an older target to a replacement."
+      expected_downstream_effect: >
+        Downstream systems SHOULD prefer the replacement artifact when local policy allows.
+
+    revoke:
+      meaning: >
+        Records that the target artifact should no longer be relied upon for its
+        intended downstream use.
+      intent: "Withdraw operational reliance."
+      expected_downstream_effect: >
+        Downstream systems SHOULD treat the target as non-actionable unless a
+        stronger local rule overrides this.
+
+    reaffirm:
+      meaning: >
+        Records that the target artifact remains supported after review or challenge.
+      intent: "Restore or reinforce confidence."
+      expected_downstream_effect: >
+        Downstream systems MAY restore confidence according to governance policy.
+
+    dismiss:
+      meaning: >
+        Records that a dispute or challenge entry has been dismissed.
+      intent: "Close an insufficient or invalid challenge."
+      expected_downstream_effect: >
+        Downstream systems SHOULD no longer treat the dismissed challenge as active.
+
+    resolve:
+      meaning: >
+        Records the formal resolution of a dispute, challenge, or review process.
+      intent: "Close a governance process with an outcome."
+      expected_downstream_effect: >
+        Downstream systems SHOULD apply the declared resolution outcome according to policy.
+
+    escalate:
+      meaning: >
+        Records that the matter has been moved to a higher or broader governance layer.
+      intent: "Transfer review to a superior authority or broader forum."
+      expected_downstream_effect: >
+        Downstream systems SHOULD note that the matter remains active and is pending further review.
+
+authorization_model:
+  description: >
+    Recommended authority expectations. These are normative guidance points for
+    governance implementations, not universal legal truth.
+
+  recommendations:
+    - id: "AUTH-1"
+      rule: >
+        dispute SHOULD be open to qualified stakeholders, reviewers, governance
+        authorities, or materially affected parties.
+    - id: "AUTH-2"
+      rule: >
+        supersede SHOULD be asserted only by an actor authorized to issue or
+        recognize the replacement artifact.
+    - id: "AUTH-3"
+      rule: >
+        revoke SHOULD be asserted only by the original issuer, a governance
+        authority, or a superior review authority recognized by policy.
+    - id: "AUTH-4"
+      rule: >
+        reaffirm SHOULD be asserted only by the original issuer or an authority
+        empowered to confirm continued validity.
+    - id: "AUTH-5"
+      rule: >
+        dismiss and resolve SHOULD be asserted by the reviewing authority or forum
+        responsible for adjudicating the matter.
+    - id: "AUTH-6"
+      rule: >
+        escalate SHOULD identify the receiving governance layer whenever possible.
+
+validation:
+  description: "Normative validation sequence for compliant registry processors."
+
+  mandatory_steps:
+    - step: 1
+      name: "Version Check"
+      requirement: "version MUST equal 'dispute-registry-v0.1'."
+
+    - step: 2
+      name: "Required Field Check"
+      requirement: >
+        All required top-level and nested required fields MUST be present.
+
+    - step: 3
+      name: "Action Check"
+      requirement: >
+        action.action_type MUST be one of the supported lifecycle actions defined by this specification.
+
+    - step: 4
+      name: "Target Check"
+      requirement: >
+        target.target_type and target.target_id MUST be present and syntactically valid.
+
+    - step: 5
+      name: "Actor Check"
+      requirement: >
+        actor.actor_id and actor.actor_type MUST be present and syntactically valid.
+
+    - step: 6
+      name: "Signature Verification"
+      requirement: >
+        The signature MUST verify successfully against the canonicalized registry entry payload.
+
+    - step: 7
+      name: "Integrity Check"
+      requirement: >
+        If integrity hashes are present, they MUST match the canonicalized content they claim to bind.
+
+    - step: 8
+      name: "Action-Specific Field Check"
+      requirement: >
+        If action.action_type is supersede, action.supersedes_target_id SHOULD be present.
+        If action.action_type is resolve and action.resolution_outcome is omitted,
+        local policy MUST define how resolution semantics are interpreted.
+
+  recommended_steps:
+    - "Verify actor authority against Existence Proof or equivalent credential."
+    - "Verify target_hash against the referenced target artifact when available."
+    - "Verify policy_ref against the applicable governance policy."
+    - "Verify that related_entry_ids and previous_entry_id form a coherent chain."
+    - "Store immutable trace linkage to CTR-ID or equivalent event records."
+
+state_model:
+  description: >
+    The dispute registry records state transitions, but does not itself define
+    universal finality. Final effect remains policy-dependent.
+
+  recommended_state_transitions:
+    - from: "open"
+      action: "dispute"
+      to: "under_review"
+
+    - from: "under_review"
+      action: "dismiss"
+      to: "dismissed"
+
+    - from: "under_review"
+      action: "resolve"
+      to: "resolved"
+
+    - from: "under_review"
+      action: "escalate"
+      to: "under_review"
+
+    - from: "resolved"
+      action: "supersede"
+      to: "superseded"
+
+    - from: "open"
+      action: "withdrawn"
+      to: "withdrawn"
+
+  note: >
+    Implementations MAY use richer state machines, but SHOULD preserve a clear
+    mapping between entry_status and lifecycle actions.
+
+downstream_interpretation:
+  description: >
+    Suggested policy-level meaning for other systems consuming registry data.
+
+  guidance:
+    - id: "DI-1"
+      rule: >
+        If an active dispute exists against a Signed Impact Attestation, downstream
+        systems SHOULD treat that attestation as contested until locally resolved.
+    - id: "DI-2"
+      rule: >
+        If a revoke entry from a recognized authority exists, downstream systems
+        SHOULD treat the target as non-actionable.
+    - id: "DI-3"
+      rule: >
+        If a supersede entry exists and the replacement artifact is valid,
+        downstream systems SHOULD prefer the replacement artifact.
+    - id: "DI-4"
+      rule: >
+        If a reaffirm entry from a recognized authority exists after dispute,
+        downstream systems MAY restore confidence according to policy.
+    - id: "DI-5"
+      rule: >
+        Resolution outcomes SHOULD be consumed together with evidence, authority,
+        and policy basis rather than in isolation.
+
+security_considerations:
+  - id: "SEC-1"
+    risk: "Frivolous or Malicious Disputes"
+    statement: >
+      Attackers may file noise disputes to degrade trust. Governance layers SHOULD
+      require actor traceability and authority-aware review.
+  - id: "SEC-2"
+    risk: "Unauthorized Revocation"
+    statement: >
+      A revoke action by an unqualified actor may cause improper withdrawal of
+      reliance. Authority checks are critical.
+  - id: "SEC-3"
+    risk: "Chain Tampering"
+    statement: >
+      If registry history is mutable without trace, dispute lineage can be falsified.
+      Append-only storage or transparency logging is strongly RECOMMENDED.
+  - id: "SEC-4"
+    risk: "Target Swapping"
+    statement: >
+      A target URI alone is insufficient. Hash anchoring SHOULD be used when integrity matters.
+  - id: "SEC-5"
+    risk: "Policy Ambiguity"
+    statement: >
+      The same action may have different meanings under different governance regimes.
+      policy_ref is strongly RECOMMENDED for clarity.
+  - id: "SEC-6"
+    risk: "Actor Impersonation"
+    statement: >
+      If actor identity is weak, dispute actions can be forged or misattributed.
+      Existence Proof binding or equivalent credentials SHOULD be used.
+
+privacy_considerations:
+  - id: "PRIV-1"
+    statement: >
+      Registry entries SHOULD minimize unnecessary disclosure of personal data.
+      Actor identifiers MAY be organizational or pseudonymous where policy allows.
+  - id: "PRIV-2"
+    statement: >
+      Supporting evidence MAY be partially confidential, provided that enough
+      metadata remains for governance traceability.
+  - id: "PRIV-3"
+    statement: >
+      Systems SHOULD avoid exposing sensitive evidence contents when hash-based
+      referencing is sufficient.
+
+implementation_notes:
+  canonicalization_recommendation: "JCS"
+  hash_recommendation: "sha256"
+  signature_recommendation: "Ed25519"
+  note: >
+    Minimal implementations MAY begin with dispute, supersede, revoke, and
+    reaffirm only. Dismiss, resolve, and escalate support richer institutional workflows.
+
+minimal_conformance_profile:
+  description: >
+    The smallest profile that still conforms to this specification as a registry entry format.
+  required:
+    - "version"
+    - "registry_entry_id"
+    - "recorded_at"
+    - "target.target_type"
+    - "target.target_id"
+    - "actor.actor_id"
+    - "actor.actor_type"
+    - "action.action_type"
+    - "action.justification"
+    - "status.entry_status"
+    - "signature.algorithm"
+    - "signature.signature_value"
+    - "integrity.canonicalization"
+
+governance_ready_profile:
+  description: >
+    A stronger profile suitable for institutional use in Trust OS, Royalty OS,
+    and dispute-aware accountability infrastructures.
+  required_additional:
+    - "actor.authority_basis"
+    - "action.policy_ref"
+    - "target.target_hash"
+    - "integrity.entry_hash"
+  recommended_additional:
+    - "actor.existence_proof_id"
+    - "evidence.evidence_refs"
+    - "evidence.evidence_hashes"
+    - "review.reviewed_by"
+    - "review.decision_ref"
+    - "integrity.transparency_log_entry"
+
+example:
+  description: "Non-normative example registry entry."
+  document:
+    version: "dispute-registry-v0.1"
+    registry_entry_id: "dre_01JTK1VJ46F8QJ2QH3S7W9M1NZ"
+    registry_id: "drg_impact_mainnet_01"
+    recorded_at: "2026-05-03T02:15:00Z"
+    ctr_id: "ctr_01JTH7R8X3ZC5D1V0Q9P4N2M7K"
+    previous_entry_id: "dre_01JTK1Q6QJ5M8G2N7C4T1R9KAY"
+    related_entry_ids:
+      - "dre_01JTK1Q6QJ5M8G2N7C4T1R9KAY"
+      - "sia_01JTH7V9S6FQK7Z6K9X4R2M8AB"
+    target:
+      target_type: "signed-impact-attestation"
+      target_id: "sia_01JTH7V9S6FQK7Z6K9X4R2M8AB"
+      target_uri: "ipfs://example/signed-impact-attestation.json"
+      target_hash: "sha256:8dbcc7ebfcb6f8fcf37c9b2b7d8d6f91b3e6a4ad6d76753042ff2c37795d4cd1"
+      target_version: "0.2"
+      target_effective_status: "actionable"
+    actor:
+      actor_id: "did:kazene:org.example.appeals-panel"
+      actor_type: "organization"
+      actor_name: "Example Appeals Panel"
+      actor_role: "appeals-panel"
+      authority_basis: "governance_authority"
+      existence_proof_id: "ep_01JTK20P5M7D4N9R2V6X1Z8QAA"
+    action:
+      action_type: "dispute"
+      justification: >
+        The attestation is challenged on the basis of insufficient evidence linkage
+        and possible authority-scope mismatch in the issuer review process.
+      severity: "high"
+      policy_ref: "https://example.org/policies/dispute-policy-v1.0"
+      asserted_effect: >
+        Downstream systems should treat the target attestation as contested until review is complete.
+    status:
+      entry_status: "under_review"
+      status_reason: "Formal dispute accepted for panel review."
+    evidence:
+      evidence_refs:
+        - "ipfs://example/verification-summary.json"
+        - "ipfs://example/review-minutes.pdf"
+      evidence_hashes:
+        - "sha256:7c4d9b1f2a1e6c0fd8104d91f5db3ccf0dfcaa81b4f36bd8c6f6e75f8f52d102"
+        - "sha256:4e1b6a8dd8f4698f4ea4e34a7bf1e4882b8ec8ea8a5b6d3d7652d36f94e20f10"
+      summary: >
+        Evidence suggests the original approval relied on incomplete trace linkage.
+      confidential: false
+    review:
+      reviewed_by:
+        - "did:kazene:org.example.appeals-panel#member-1"
+        - "did:kazene:org.example.appeals-panel#member-2"
+      reviewed_at: "2026-05-03T02:10:00Z"
+      review_notes:
+        - "Initial threshold for formal review satisfied."
+        - "Awaiting issuer response."
+      decision_ref: "ipfs://example/dispute-opening-decision.json"
+    signature:
+      algorithm: "Ed25519"
+      key_id: "did:kazene:org.example.appeals-panel#key-1"
+      signed_at: "2026-05-03T02:15:00Z"
+      signature_value: "base64:MEQCIFexampleDisputeRegistrySignature"
+    integrity:
+      canonicalization: "JCS"
+      entry_hash: "sha256:6b2fa4af1ed9ed895f7842c3a0c4e935d4c2cfbc5b0ed4e9d7c58f00c3db8f77"
+      payload_hash: "sha256:6b2fa4af1ed9ed895f7842c3a0c4e935d4c2cfbc5b0ed4e9d7c58f00c3db8f77"
+      transparency_log_entry: "tlog:example:entry:0293847566"
+
+change_log:
+  - version: "0.1"
+    date: "2026-05-03"
+    changes:
+      - "Initial draft of append-only dispute registry entry specification."
+      - "Defined lifecycle actions: dispute, supersede, revoke, reaffirm, dismiss, resolve, escalate."
+      - "Separated dispute governance from the target accountability artifact."
+      - "Added authority guidance, state model, and downstream interpretation rules."
