@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kazene.org/schemas/dispute-registry-v0.1.schema.json",
+  "title": "Dispute Registry v0.1",
+  "description": "JSON Schema for Dispute Registry v0.1. A minimal, append-only, portable, and auditable registry format for recording disputes, supersessions, revocations, reaffirmations, and related lifecycle actions against signed accountability artifacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "registry_entry_id",
+    "recorded_at",
+    "target",
+    "actor",
+    "action",
+    "status",
+    "signature",
+    "integrity"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "dispute-registry-v0.1",
+      "description": "Specification identifier for this document format."
+    },
+    "registry_entry_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Globally unique identifier for this registry entry."
+    },
+    "registry_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional identifier for the registry namespace."
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp at which this registry entry was recorded."
+    },
+    "ctr_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional trace identifier linking this entry to a CTR-ID or equivalent trace record."
+    },
+    "previous_entry_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional pointer to the immediately previous registry entry in a local dispute chain."
+    },
+    "related_entry_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Optional list of related registry entries."
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "actor": {
+      "$ref": "#/$defs/actor"
+    },
+    "action": {
+      "$ref": "#/$defs/action"
+    },
+    "status": {
+      "$ref": "#/$defs/status"
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidence"
+    },
+    "review": {
+      "$ref": "#/$defs/review"
+    },
+    "signature": {
+      "$ref": "#/$defs/signature"
+    },
+    "integrity": {
+      "$ref": "#/$defs/integrity"
+    }
+  },
+  "$defs": {
+    "target_type": {
+      "type": "string",
+      "enum": [
+        "signed-impact-attestation",
+        "impact-score-profile",
+        "existence-proof",
+        "verification-summary",
+        "dispute-registry-entry",
+        "other"
+      ]
+    },
+    "actor_type": {
+      "type": "string",
+      "enum": [
+        "human",
+        "organization",
+        "ai_agent",
+        "hybrid_agent",
+        "automated_system"
+      ]
+    },
+    "action_type": {
+      "type": "string",
+      "enum": [
+        "dispute",
+        "supersede",
+        "revoke",
+        "reaffirm",
+        "dismiss",
+        "resolve",
+        "escalate"
+      ]
+    },
+    "entry_status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "under_review",
+        "resolved",
+        "dismissed",
+        "withdrawn",
+        "superseded"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "resolution_outcome": {
+      "type": "string",
+      "enum": [
+        "target_upheld",
+        "target_modified",
+        "target_revoked",
+        "target_superseded",
+        "dispute_dismissed",
+        "mixed",
+        "other"
+      ]
+    },
+    "authority_basis": {
+      "type": "string",
+      "enum": [
+        "self_asserted",
+        "issuer_authority",
+        "governance_authority",
+        "review_authority",
+        "stakeholder_authority",
+        "delegated_authority"
+      ]
+    },
+    "signature_algorithm": {
+      "type": "string",
+      "enum": [
+        "Ed25519",
+        "ECDSA_P256_SHA256",
+        "RSA_PSS_SHA256"
+      ]
+    },
+    "canonicalization": {
+      "type": "string",
+      "enum": [
+        "JCS",
+        "RFC8785",
+        "none"
+      ]
+    },
+    "hash_string": {
+      "type": "string",
+      "pattern": "^(sha256|sha384|sha512):[A-Fa-f0-9]+$",
+      "description": "Hash formatted as '<algorithm>:<digest>'."
+    },
+    "uri_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_type",
+        "target_id"
+      ],
+      "properties": {
+        "target_type": {
+          "$ref": "#/$defs/target_type"
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_uri": {
+          "$ref": "#/$defs/uri_string"
+        },
+        "target_hash": {
+          "$ref": "#/$defs/hash_string"
+        },
+        "target_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_effective_status": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor_id",
+        "actor_type"
+      ],
+      "properties": {
+        "actor_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_type": {
+          "$ref": "#/$defs/actor_type"
+        },
+        "actor_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority_basis": {
+          "$ref": "#/$defs/authority_basis"
+        },
+        "existence_proof_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delegated_from": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_type",
+        "justification"
+      ],
+      "properties": {
+        "action_type": {
+          "$ref": "#/$defs/action_type"
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/uri_string"
+        },
+        "asserted_effect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supersedes_target_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolution_outcome": {
+          "$ref": "#/$defs/resolution_outcome"
+        },
+        "withdrawn_by_actor": {
+          "type": "boolean"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_status"
+      ],
+      "properties": {
+        "entry_status": {
+          "$ref": "#/$defs/entry_status"
+        },
+        "status_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "superseded_by_entry_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "closed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_hashes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash_string"
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confidential": {
+          "type": "boolean"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reviewed_by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "review_notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "decision_ref": {
+          "$ref": "#/$defs/uri_string"
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "signature_value"
+      ],
+      "properties": {
+        "algorithm": {
+          "$ref": "#/$defs/signature_algorithm"
+        },
+        "signature_value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization"
+      ],
+      "properties": {
+        "canonicalization": {
+          "$ref": "#/$defs/canonicalization"
+        },
+        "entry_hash": {
+          "$ref": "#/$defs/hash_string"
+        },
+        "payload_hash": {
+          "$ref": "#/$defs/hash_string"
+        },
+        "transparency_log_entry": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "If authority_basis is delegated_authority, delegated_from is required.",
+      "if": {
+        "properties": {
+          "actor": {
+            "properties": {
+              "authority_basis": {
+                "const": "delegated_authority"
+              }
+            },
+            "required": [
+              "authority_basis"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "actor": {
+            "required": [
+              "delegated_from"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "supersede entries should identify the replacement target.",
+      "if": {
+        "properties": {
+          "action": {
+            "properties": {
+              "action_type": {
+                "const": "supersede"
+              }
+            },
+            "required": [
+              "action_type"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "required": [
+              "supersedes_target_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Resolved entries should carry a structured outcome.",
+      "if": {
+        "properties": {
+          "action": {
+            "properties": {
+              "action_type": {
+                "const": "resolve"
+              }
+            },
+            "required": [
+              "action_type"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "required": [
+              "resolution_outcome"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Closed-style entry statuses should include closed_at.",
+      "if": {
+        "properties": {
+          "status": {
+            "properties": {
+              "entry_status": {
+                "enum": [
+                  "resolved",
+                  "dismissed",
+                  "withdrawn",
+                  "superseded"
+                ]
+              }
+            },
+            "required": [
+              "entry_status"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "required": [
+              "closed_at"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "If integrity.entry_hash is present, payload_hash is recommended and enforced here for stronger consistency.",
+      "if": {
+        "properties": {
+          "integrity": {
+            "required": [
+              "entry_hash"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "integrity": {
+            "required": [
+              "payload_hash"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
